@@ -13,6 +13,9 @@ class CleanFrameError(Exception):
         self.message = message
         self.detail = detail
 
+    def __str__(self) -> str:
+        return f"{self.message} [{self.detail}]" if self.detail else self.message
+
     def to_dict(self) -> dict:
         return {"code": self.code, "message": self.message, "detail": self.detail}
 

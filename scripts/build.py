@@ -101,7 +101,8 @@ def check_dlls() -> None:
         d3d12 dcomp d2d1 dwrite opengl32 mf mfplat mfreadwrite mfcore evr propsys wtsapi32 powrprof
         dnsapi winhttp wininet avicap32 avrt shcore authz d3dcompiler_47 dxva2 hid ucrtbase
         bcryptprimitives combase mpr normaliz usp10 wintrust wldap32 oleacc uiautomationcore
-        pdh windowscodecs msimg32 vfw32 msvfw32 avifil32 tdh mswsock ksuser glu32
+        pdh windowscodecs msimg32 vfw32 msvfw32 avifil32 tdh mswsock wsock32 ksuser glu32
+        imagehlp cabinet msi icuuc icuin
         """.split()}
     missing = {}
     for path in files:

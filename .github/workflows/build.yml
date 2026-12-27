@@ -56,7 +56,7 @@ jobs:
       - name: Lint
         run: ruff check .
       - name: Test
-        run: python -m pytest ${{ matrix.files }} --timeout 600 --durations 8
+        run: python -m pytest ${{ matrix.files }} --timeout 240 --durations 8
 
   package:
     name: Package

@@ -46,7 +46,7 @@ worker = Analysis([str(ROOT / "packaging/launch_worker.py")],
                   **common)
 
 # Qt parts that PySide6 brings along but this program never uses.
-UNUSED = ("Qt6Pdf", "Qt6Qml", "Qt6Quick", "Qt6VirtualKeyboard", "opengl32sw", "translations")
+UNUSED = ("Qt6Pdf", "qpdf", "qtvirtualkeyboard", "Qt6Qml", "Qt6Quick", "Qt6VirtualKeyboard", "opengl32sw", "translations")
 for part in ("binaries", "datas"):
     setattr(app, part, [e for e in getattr(app, part) if not any(u in e[0] for u in UNUSED)])
 
