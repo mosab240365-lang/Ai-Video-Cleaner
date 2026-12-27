@@ -1,4 +1,5 @@
-# Tests, packages and (for version tags) releases CleanFrame AI for Windows.
+# Tests, packages and releases CleanFrame AI for Windows. A release is started by pushing a tag
+# like v1.0.0, or by hand: Actions > Build > Run workflow, with "Publish a release" ticked.
 # A release is only published when every test and every check of the packaged program passed.
 name: Build
 
@@ -8,6 +9,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Publish a release of the current version if all checks pass
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -117,7 +123,7 @@ jobs:
   release:
     name: Release
     needs: [test, package]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (inputs.release && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -137,5 +143,6 @@ jobs:
         run: |
           (cd dist && sha256sum --check SHA256SUMS.txt)
           (cd report && zip -qr ../dist/Windows-test-report.zip .)
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
-            --title "CleanFrame AI ${GITHUB_REF_NAME#v}" --notes-file docs/RELEASE_NOTES.md
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/cleanframe/__init__.py)
+          gh release create "v$version" dist/* --target "$GITHUB_SHA" \
+            --title "CleanFrame AI $version" --notes-file docs/RELEASE_NOTES.md

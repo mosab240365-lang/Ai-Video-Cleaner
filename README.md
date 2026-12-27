@@ -83,8 +83,9 @@ pytest
 ```
 
 Without the model, the tests that need it are skipped. On GitHub it is always required. Every push is
-tested and packaged [on Windows](.github/workflows/build.yml); a `v…` tag also publishes a release,
-but only if all tests and all checks of the packaged program passed.
+tested and packaged [on Windows](.github/workflows/build.yml). To publish a release, push a `v…` tag
+or use *Actions > Build > Run workflow* with *Publish a release* ticked. It is only published if all
+tests and all checks of the packaged program pass.
 
 ## Licence
 
