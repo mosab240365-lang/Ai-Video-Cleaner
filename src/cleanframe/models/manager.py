@@ -21,7 +21,7 @@ class ModelManager:
     """A model counts as installed once every file has passed its checksum.
 
     ``verified.json`` records size and modification time of checked files, so that
-    unchanged files need not be hashed again at each start.
+    the status can be shown without hashing. ``require`` always hashes.
     """
 
     def __init__(self, folder: Path | None = None, models: dict[str, Model] | None = None):
@@ -102,12 +102,10 @@ class ModelManager:
             progress(finished, model.size)
 
     def require(self, model_id: str) -> dict[str, Path]:
-        """Paths of a model's files, checked. Raises if it is missing or damaged."""
+        """Paths of a model's files, hashed right before use. Raises if missing or damaged."""
         model = self.models[model_id]
         state = self.status(model_id)
-        if state == "damaged" and self.verify(model_id):
-            state = "installed"  # only the timestamps had changed, e.g. after copying
-        if state != "installed":
+        if not self.verify(model_id):
             raise MissingModelError(
                 f"The AI model “{model.title}” is not installed. Open Settings > AI models and "
                 "download it, or use Quick Cleanup.", f"status: {state}")

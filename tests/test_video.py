@@ -1,3 +1,4 @@
+import dataclasses
 import subprocess
 
 import numpy as np
@@ -131,3 +132,12 @@ def test_missing_ffmpeg_is_reported(monkeypatch, tmp_path):
             ffmpeg.find_tool("ffmpeg")
     finally:
         ffmpeg.find_tool.cache_clear()
+
+
+@pytest.mark.parametrize("tag", ["bt709", "smpte170m", "bt470bg", "fcc", "smpte240m", "bt2020nc",
+                                 "bt2020c", "gbr", ""])
+def test_every_colour_matrix_is_understood_by_ffmpeg(footage, tag):
+    """The accepted names differ between FFmpeg versions."""
+    info = dataclasses.replace(probe(footage), color_space=tag)
+    with FrameReader(info, 0, 1) as reader:
+        assert reader.read().shape == (SCENE.height, SCENE.width, 3)

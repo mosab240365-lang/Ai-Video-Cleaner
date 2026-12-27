@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import os
 import threading
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -139,8 +140,9 @@ def test_tampered_file_is_detected(tmp_path, server):
     models = manager(tmp_path, server)
     models.install("m")
     path = tmp_path / "models/m/a.bin"
+    stamp = path.stat()
     path.write_bytes(DATA[:-1] + b"x")
-    assert models.status("m") == "damaged"
+    os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))  # hidden from the quick check
     with pytest.raises(MissingModelError):
         models.require("m")
     assert not path.exists()

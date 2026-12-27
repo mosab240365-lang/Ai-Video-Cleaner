@@ -20,7 +20,8 @@ from .probe import VideoInfo
 
 def input_matrix(info: VideoInfo) -> str:
     """Name of the YUV matrix for swscale; untagged HD footage is BT.709 by convention."""
-    known = {"bt709": "bt709", "smpte170m": "smpte170m", "bt470bg": "bt470bg", "fcc": "fcc",
+    # BT.470BG and SMPTE 170M use the same matrix; FFmpeg 7 only accepts the second name.
+    known = {"bt709": "bt709", "smpte170m": "smpte170m", "bt470bg": "smpte170m", "fcc": "fcc",
              "smpte240m": "smpte240m", "bt2020nc": "bt2020", "bt2020c": "bt2020"}
     return known.get(info.color_space, "bt709" if info.height >= 720 else "smpte170m")
 
