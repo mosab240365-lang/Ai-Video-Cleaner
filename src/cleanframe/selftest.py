@@ -56,7 +56,8 @@ def run(folder: Path, events, ai: bool) -> dict:
         info = probe(result.output)
         after = _error(_frames(result.output), truth, box)
         report[name] = {"output": result.output, "device": result.device,
-                        "caption_error_after": round(after, 2), "frames": result.frames, "audio_streams": len(info.audio)}
+                        "caption_error_after": round(after, 2), "frames": result.frames,
+                        "audio_streams": len(info.audio)}
         if after > before * 0.6 or result.frames != scene.frames or len(info.audio) != 1:
             raise CleanFrameError(f"Self-test failed for {name}.", str(report))
     if hashlib.sha256(source.read_bytes()).hexdigest() != digest:
