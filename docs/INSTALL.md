@@ -40,6 +40,16 @@ The installer contains the CPU version of PyTorch, because the CUDA version alon
 GitHub allows for a release file. *Settings > GPU acceleration > Download GPU version* adds the
 official one from pytorch.org. An NVIDIA driver of version 560 or newer is recommended.
 
+Both downloads also work from a command prompt in the program folder:
+
+```bash
+cleanframe-worker.exe --install model
+```
+
+```bash
+cleanframe-worker.exe --install gpu
+```
+
 ## From source
 
 ```bash

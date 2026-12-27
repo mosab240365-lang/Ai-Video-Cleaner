@@ -358,6 +358,7 @@ def test_work_is_restored_and_projects_can_be_moved(window, footage, errors, tmp
     open_video(window, other)
     drag(ws, (20, 20), (60, 50))
     ws.document.project.save(tmp_path / "a" / "work.cfproj")
+    open_video(window, footage)  # Windows only moves files that are closed again
     (tmp_path / "a").rename(tmp_path / "b")
     ws.open_project(str(tmp_path / "b" / "work.cfproj"))
     wait_until(lambda: ws.document.info.path == str(tmp_path / "b" / "other.mp4"), 20)

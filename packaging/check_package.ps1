@@ -39,6 +39,18 @@ Test-Program $program "portable" $true
 if (-not (Test-Path "$program\UserData\logs\cleanframe.log")) { throw "portable data is not kept next to the program" }
 if (Test-Path "$env:LOCALAPPDATA\CleanFrameAI") { throw "the portable program wrote to the user profile" }
 
+Write-Host "== GPU version of PyTorch (this machine has no GPU, so it must load and use the CPU)"
+$env:CLEANFRAME_HOME = "$program\UserData"
+Invoke-Checked "$program\cleanframe-worker.exe" @("--install", "gpu") 20 "gpu-install"
+$saved = $env:PATH; $env:PATH = $path
+Invoke-Checked "$program\cleanframe-worker.exe" @("--self-test", "`"$results\gpu-worker`"", "--ai") 15 "gpu-worker"
+$env:PATH = $saved
+Remove-Item Env:CLEANFRAME_HOME
+$report = (Get-Content "$results\gpu-worker.out.txt" -Tail 1 | ConvertFrom-Json).result
+$report.hardware | Format-List
+if ($report.hardware.cuda_build -ne "12.6") { throw "the GPU version was not used" }
+Remove-Item -Recurse -Force $portable
+
 Write-Host "== Installer"
 $target = Join-Path $env:RUNNER_TEMP "installed\CleanFrame AI"
 Invoke-Checked "dist\CleanFrame-AI-Setup.exe" @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER",

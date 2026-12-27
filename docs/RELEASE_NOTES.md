@@ -3,6 +3,8 @@ First release of CleanFrame AI.
 - **CleanFrame-AI-Setup.exe**: installer for Windows 10 and 11 (64-bit)
 - **CleanFrame-AI-Portable-….zip**: runs without installation
 - **SHA256SUMS.txt**: checksums of both
+- **Windows-test-report.zip**: logs, screenshots and videos from the checks of these packages (not
+  needed to use the program)
 
 The files are not signed, so Windows SmartScreen may warn. Installation, the optional AI model and
 GPU support are described in

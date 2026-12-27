@@ -49,7 +49,36 @@ def _self_test(task: dict, channel: Channel) -> dict:
     return run(Path(task["folder"]), channel, bool(task.get("ai")))
 
 
-TASKS = {"process": _process, "track": _track, "hardware": _hardware, "self_test": _self_test}
+def _install(task: dict, channel: Channel) -> dict:
+    """Command line counterpart of the download buttons in Settings."""
+    def report(done, total, stage="Downloading"):
+        channel.send("progress", stage=stage, done=done, total=total)
+
+    if task["what"] == "model":
+        from ..models.manager import ModelManager
+
+        ModelManager().install("fgt", _every_percent(report), channel.checkpoint)
+    else:
+        from ..models.gpu_runtime import GpuRuntime
+
+        GpuRuntime().install(_every_percent(report), channel.checkpoint)
+    return {"installed": task["what"]}
+
+
+def _every_percent(report):
+    last = None
+
+    def limited(done, total, *stage):
+        nonlocal last
+        key = (stage, 100 * done // max(1, total))
+        if key != last:
+            last = key
+            report(done, total, *stage)
+    return limited
+
+
+TASKS = {"install": _install, "process": _process, "track": _track, "hardware": _hardware,
+         "self_test": _self_test}
 
 
 def run_task(task: dict, channel: Channel) -> int:
@@ -87,6 +116,8 @@ def run_task(task: dict, channel: Channel) -> int:
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     setup_logging("worker", stderr=True)
+    if argv and argv[0] == "--install" and argv[1:] in (["model"], ["gpu"]):
+        return run_task({"task": "install", "what": argv[1]}, Channel(listen=False))
     from ..models.gpu_runtime import activate
 
     activate()
@@ -94,7 +125,8 @@ def main(argv: list[str] | None = None) -> int:
         task = {"task": "self_test", "folder": argv[1], "ai": "--ai" in argv}
         return run_task(task, Channel(listen=False))
     if len(argv) != 1:
-        print("usage: cleanframe-worker TASK.json | --self-test FOLDER [--ai]", file=sys.stderr)
+        print("usage: cleanframe-worker TASK.json | --self-test FOLDER [--ai] | "
+              "--install model|gpu", file=sys.stderr)
         return 64
     task = json.loads(Path(argv[0]).read_text("utf-8"))
     return run_task(task, Channel())

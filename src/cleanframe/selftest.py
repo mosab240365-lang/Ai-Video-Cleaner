@@ -41,6 +41,10 @@ def run(folder: Path, events, ai: bool) -> dict:
     truth, box = scene.clean_frames(), scene.caption_box()
     before = _error(_frames(source), truth, box)
     report = {"caption_error_before": round(before, 2)}
+    if ai:
+        from .ai.hardware import detect
+
+        report["hardware"] = detect().to_dict()
     runs = [("quick", "h264", "mp4"), ("quick", "h265", "mov")] + (
         [("ai", "h264", "mp4")] if ai else [])
     for method, codec, container in runs:
@@ -51,8 +55,8 @@ def run(folder: Path, events, ai: bool) -> dict:
         result = run_job(spec, events)
         info = probe(result.output)
         after = _error(_frames(result.output), truth, box)
-        report[name] = {"output": result.output, "caption_error_after": round(after, 2),
-                        "frames": result.frames, "audio_streams": len(info.audio)}
+        report[name] = {"output": result.output, "device": result.device,
+                        "caption_error_after": round(after, 2), "frames": result.frames, "audio_streams": len(info.audio)}
         if after > before * 0.6 or result.frames != scene.frames or len(info.audio) != 1:
             raise CleanFrameError(f"Self-test failed for {name}.", str(report))
     if hashlib.sha256(source.read_bytes()).hexdigest() != digest:

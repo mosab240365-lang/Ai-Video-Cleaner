@@ -224,3 +224,20 @@ def test_pinned_gpu_pack_matches_the_bundled_pytorch(monkeypatch):
     for wheel in pack.wheels:
         assert wheel.url.startswith("https://download.pytorch.org/") and len(wheel.sha256) == 64
         assert "cp311-cp311-win_amd64" in wheel.name
+
+
+def test_install_task_of_the_worker(tmp_path, server, monkeypatch):
+    from types import SimpleNamespace
+
+    from cleanframe.models import registry
+    from cleanframe.worker.main import TASKS
+
+    model = manager(tmp_path, server).models["m"]
+    monkeypatch.setitem(registry.MODELS, "fgt", model)
+    object.__setattr__(model, "id", "fgt")
+    sent = []
+    channel = SimpleNamespace(send=lambda kind, **data: sent.append(data),
+                              checkpoint=lambda: None)
+    assert TASKS["install"]({"what": "model"}, channel) == {"installed": "model"}
+    assert sent[-1]["done"] == model.size and len(sent) < 110
+    assert ModelManager().verify("fgt")

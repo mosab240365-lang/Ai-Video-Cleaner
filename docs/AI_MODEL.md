@@ -45,8 +45,9 @@ Weights add 182 MiB. "Automatic" compares these numbers, with a 40 % reserve, wi
 memory. A 4 GB card with about 3.3 GB free fits at least *standard*. Everything runs in 32-bit
 precision, because 16-bit gives wrong results on some GTX 16 cards.
 
-**Not verified:** no NVIDIA card was available during development. Speed and memory on real graphics
-cards are therefore estimates.
+**Not verified:** no NVIDIA card was available during development. The automatic build only checks
+that the GPU version installs, loads and falls back to the CPU. Speed and memory on real graphics
+cards are estimates.
 
 ## Measured quality
 
@@ -60,8 +61,9 @@ numbers from real footage will differ.
 | still object, still camera (nothing is ever revealed) | 19.2 dB | 20.5 dB |
 | caption with outline, panning camera | 17.1 dB | 21.5 dB |
 
-Speed on 4 CPU cores was about 1.6 to 3 seconds per frame for small areas. A minute of video can
-therefore take one to two hours without a graphics card.
+Speed on 4 CPU cores was about 2 seconds per frame and tile. A small area needs one tile. Removing an
+object and a caption together from a 960 × 540 clip needed four tiles and 9 seconds per frame. Ten
+seconds of video can therefore take 10 to 40 minutes without a graphics card.
 
 ## Limits
 
