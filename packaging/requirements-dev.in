@@ -1,0 +1,8 @@
+# Test and build tools. Compile with scripts/lock.sh
+-r requirements.in
+pytest==8.4.2
+pytest-timeout==2.4.0
+pytest-xdist==3.8.0
+ruff==0.14.10
+pyinstaller==6.22.3
+pefile

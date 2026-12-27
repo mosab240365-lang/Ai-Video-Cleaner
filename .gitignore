@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+/build/
+/dist/
+/vendor/
+# never commit model weights, footage or secrets
+*.pth
+*.pt
+*.safetensors
+*.onnx
+*.tar
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+.env
+*.key
+*.pem
+UserData/

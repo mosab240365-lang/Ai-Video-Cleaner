@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cleanframe-ai"
+description = "Offline-first desktop app that removes captions, logos and objects from footage you own"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.11,<3.13"
+dynamic = ["version"]
+# Compatible ranges; exact tested versions are locked in requirements.txt.
+dependencies = [
+    "numpy>=2.0,<2.3",
+    "opencv-python-headless>=4.10,<5",
+    "psutil>=6",
+    "PySide6-Essentials>=6.8",
+    "PySide6-Addons>=6.8",
+    "torch>=2.6",
+    "torchvision>=0.21",
+]
+
+[project.gui-scripts]
+cleanframe-ai = "cleanframe.app:main"
+
+[project.scripts]
+cleanframe-worker = "cleanframe.worker.main:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "cleanframe.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"cleanframe.gui" = ["assets/*"]
+"cleanframe.models" = ["gpu_pack.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
